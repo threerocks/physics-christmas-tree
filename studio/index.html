@@ -144,11 +144,53 @@ aside .label{display:none}
 #matches{font-weight:400;font-size:12px;color:var(--quiet);margin-left:10px}
 @media(max-width:510px){#scope button{font-size:12px;padding:0 5px}#results span{font-size:15px}#results strong{font-size:12px}.shelf{padding:14px 12px 0}aside{gap:8px}#help{font-size:11px}#results button{padding:9px 2px}}
 @media(max-width:355px){#scope button{padding:0 3px;font-size:11px}#help{gap:8px}}
+#shapes{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0}
+#shapes button{font-size:12px;min-height:45px;gap:3px;padding:5px 0 4px}
+#shapes button canvas{width:23px;height:23px}
+.tools #share{background:var(--raised);color:var(--text);font-weight:500}
+.tools #export{background:var(--accent);color:var(--bg);padding:0 18px;font-weight:650}
+.tools #export:hover,#saveFilm:hover{filter:brightness(1.08)}
+#movie{padding:0;max-height:94dvh;width:min(414px,calc(100vw - 24px));color:var(--text);background:var(--bg);border:1px solid var(--frame);border-radius:24px;box-shadow:0 15px 85px #0005;overscroll-behavior:contain}
+#movie::backdrop{background:#000a;backdrop-filter:blur(12px)}
+.filmBox{padding:17px 21px 19px;background:var(--raised);text-align:center}
+#movieTitle{font-weight:600;font-size:17px}
+#dismiss{width:34px;height:34px;background:var(--raised);color:var(--quiet);border-radius:50%;font-size:22px}
+#filmName{text-align:left;color:var(--accent);font-size:13px;margin:0 0 14px}
+#film{width:100%;height:min(46dvh,434px);object-fit:contain;background:var(--bg);border-radius:12px;display:block}
+#working{padding:18px 6px 5px}
+.filmRow{display:flex;gap:9px;justify-content:space-between;align-items:center;font-size:13px}
+.filmLight{font:normal 54px/1.7 Georgia;color:var(--accent);text-shadow:0 0 22px var(--accent)}
+#meter{display:block;width:100%;appearance:none;border:none;background:var(--frame);height:5px;border-radius:10px;margin:12px auto 16px;overflow:hidden;accent-color:var(--accent)}
+#meter::-webkit-progress-bar{background:transparent}
+#meter::-webkit-progress-value{background:var(--accent)}
+#meter::-moz-progress-bar{background:var(--accent)}
+#percent{font-variant-numeric:tabular-nums;color:var(--accent)}
+#filmInfo{font-size:13px;line-height:1.6;color:var(--text);margin:12px 0}
+#actions>*{display:block;flex:1;background:var(--raised);border:1px solid var(--frame);border-radius:40px;font-weight:600;line-height:42px;text-decoration:none}
+#actions #saveFilm{color:var(--bg);background:var(--accent);border-color:var(--accent)}
+#movie .muted{color:var(--quiet);font-size:12px;line-height:1.6}
+#filmTip{margin-top:10px}
+@media(min-width:901px) and (max-height:866px){
+aside{padding:15px 18px;gap:10px}aside .label{margin-bottom:5px}#subjects button{height:40px}#read{padding-top:10px}#equation{min-height:46px}
+#shapes button{padding:4px 0;min-height:40px;gap:2px}
+#themes button{padding:5px 0}
+}
+@media(max-width:900px){
+#shapes button{min-height:46px;height:52px;padding:2px;gap:2px}
+.tools #share,.tools #export{padding:0 13px}
+.controls button{padding:0 11px}
+}
+@media(max-width:450px){
+header{padding:0 12px}h1{font-size:17px;gap:5px;letter-spacing:.04em}
+.tools #share,.tools #export{padding:0 11px}.controls button{padding:0 8px;gap:5px}
+#shapes button{font-size:11px}
+}
+@media(max-width:359px){header{padding:0 9px}h1{font-size:15px}h1 b{font-size:18px}.tools #share,.tools #export{padding:0 8px}.controls button{padding:0 6px;gap:4px}}
 </style>
 </head>
 <body>
 <main>
- <header><h1><b aria-hidden="true">✴</b>圣诞公式工坊</h1><div class="tools"><button id="reset">还原</button><button id="share">复制链接</button></div></header>
+ <header><h1><b aria-hidden="true">✴</b>圣诞公式工坊</h1><div class="tools"><button id="share">复制链接</button><button id="export">导出视频</button></div></header>
  <div class="workspace">
   <div class="stage">
    <div class="viewport">
@@ -157,7 +199,8 @@ aside .label{display:none}
    <div class="controls">
     <button id="play"><b aria-hidden="true">Ⅱ</b><span>暂停</span></button><i></i>
     <button id="shuffle"><b aria-hidden="true">✧</b>换一组</button><i></i>
-    <button id="preview"><b aria-hidden="true">⛶</b>纯享</button>
+    <button id="preview"><b aria-hidden="true">⛶</b>纯享</button><i></i>
+    <button id="reset"><b aria-hidden="true">↺</b>还原</button>
    </div>
   </div>
   <aside id="options" data-tab="school" aria-label="定制圣诞作品">
@@ -173,6 +216,27 @@ aside .label{display:none}
   </aside>
  </div>
 </main>
+<dialog id="movie" aria-labelledby="movieTitle">
+ <div class="filmBox">
+  <div class="bookhead"><h2 id="movieTitle">正在生成视频</h2><button id="dismiss" aria-label="关闭导出窗口">×</button></div>
+  <p id="filmName"></p>
+  <div id="working">
+   <div class="filmLight" aria-hidden="true">✦</div>
+   <div class="filmRow"><span id="job">正在准备画面</span><output id="percent">0%</output></div>
+   <progress id="meter" value="0" max="100" aria-label="视频生成进度"></progress>
+   <p class="muted">在本机生成，请保持页面打开</p>
+  </div>
+  <video id="film" playsinline muted controls loop preload="metadata" hidden></video>
+  <p id="filmInfo" aria-live="polite"></p>
+  <div class="filmRow" id="actions">
+   <button id="cancelMovie">取消生成</button>
+   <button id="tryAgain" hidden>重新生成</button>
+   <button id="sendFilm" hidden>分享视频</button>
+   <a id="saveFilm" hidden>保存视频</a>
+  </div>
+  <p id="filmTip" class="muted" hidden></p>
+ </div>
+</dialog>
 <dialog id="catalog" aria-labelledby="catalogTitle">
  <div class="shelf">
   <div class="bookhead"><h2 id="catalogTitle">公式库<span id="matches" role="status"></span></h2><button aria-label="关闭公式库" id="closeShelf">×</button></div>
@@ -767,11 +831,13 @@ const themes=[
 ].map(([id,name,bg,r,g,y,line,paper,accent])=>({id,name,bg,r,g,y,line,paper,accent,light:id==='paper'}));
 const shapes=[
  ['tree','圣诞树','M12 1L4 11H8L2 18H22L16 11H20Z M12 18V23 M9 23H15'],
+ ['deer','驯鹿','M7 11Q5 4 2 3M5 7L1 7M4 5L5 1M17 11Q19 4 22 3M19 7L23 7M20 5L19 1 M7 12Q1 9 1 11Q2 15 6 15 M17 12Q23 9 23 11Q22 15 18 15 M12 10C4 10 4 22 12 22S20 10 12 10Z M9 15h.2M15 15h.2M11 19h2'],
+ ['santa','圣诞老人','M4 9Q11 -5 21 7Q15 4 17 9 M21 7a1.6 1.6 0 1 0 .1 0 M4 9H18Q20 11 18 12H4Q2 11 4 9Z M5 12Q2 15 4 18L11 23L18 18Q20 15 17 12 M8 15h.2 M14 15h.2 M6 18Q8 16 11 17Q14 16 16 18'],
+ ['snowman','雪人','M6 6H18 M8 6V1H16V6 M8 6Q5 10 9 12Q1 22 12 22T15 12Q19 10 16 6 M9 12H15 M6 16L1 12M18 16L23 12M12 16h.1M12 19h.1'],
  ['snow','雪花','M12 1V23M8 4L12 8L16 4M8 20L12 16L16 20 M2.4 6.5L21.6 17.5 M3 11.5L8.5 10L7 4.5 M17 19.5L15.5 14L21 12.5 M2.4 17.5L21.6 6.5 M3 12.5L8.5 14L7 19.5 M17 4.5L15.5 10L21 11.5'],
- ['ball','彩球','M9 6V3H15V6 M12 3V0 M12 6A8.2 8.2 0 1 0 12.1 6Z M4 13Q12 8 20 13M4 16Q12 11 20 16'],
- ['bell','金铃','M5 12Q5 4 12 4T19 12Q19 16 22 18H2Q5 16 5 12Z M9 18Q12 26 15 18M10 4Q12 -1 14 4 M5 14H19'],
  ['gift','礼盒','M2 8H22V12H2Z M4 12V22H20V12M12 8V22 M12 8Q1 8 5 3Q8 0 12 8Q16 0 19 3Q23 8 12 8Z'],
- ['snowman','雪人','M6 6H18 M8 6V1H16V6 M8 6Q5 10 9 12Q1 22 12 22T15 12Q19 10 16 6 M9 12H15 M6 16L1 12M18 16L23 12M12 16h.1M12 19h.1']
+ ['bell','金铃','M5 12Q5 4 12 4T19 12Q19 16 22 18H2Q5 16 5 12Z M9 18Q12 26 15 18M10 4Q12 -1 14 4 M5 14H19'],
+ ['ball','彩球','M9 6V3H15V6 M12 3V0 M12 6A8.2 8.2 0 1 0 12.1 6Z M4 13Q12 8 20 13M4 16Q12 11 20 16']
 ].map(([id,name,path])=>({id,name,path}));
 let theme=themes[0],shape=shapes[0],subject='physics',selected=0,highlight=false;
 const baseArt=layer(),fx=document.getElementById('mark').getContext('2d');
@@ -825,6 +891,96 @@ function frameArt(){
    [[163,96,1],[191,138,1],[220,159,1],[246,192,2],[284,224,2],[332,270,2],[377,306,2],[425,353,2],[474,401,3],[523,451,3],[574,491,3],[622,534,3],[674,582,4],[738,639,4]].forEach(([cy,w,n])=>row(cy,w,n,cy<250?14.6:cy<540?16:18));
    path('M262 786 Q239 832 262 877 M458 786 Q481 832 458 877',paper,1.9);
    row(798,194,1,15);row(830,155,1,14.5);row(861,170,1,14.5);
+ }else if(shape.id==='deer'){
+   // 鹿角是分叉的灯架。耳朵与脸颊两侧给短式子留出独立的位置。
+   for(const s of [-1,1]){
+    b.save();b.translate(360,0);b.scale(s,1);
+    const antler='M108 301 C119 235 188 225 205 167 Q224 109 192 56 M201 178 Q273 171 278 88 M250 155 Q293 159 315 121 M151 239 Q125 193 144 139 M111 278 Q68 253 72 201';
+    path(antler,y,20,false,.14);path(antler,y,8,false,.88);path(antler,paper,1.75,false,.62);
+    path('M276 152L276 211 M124 153L143 162L164 142',y,1.7);
+    dot(276,226,18,r);dot(276,226,14,bg);path('M265 228Q276 221 286 228',r,3);dot(276,206,4.4,y);
+    path('M170 346 Q215 273 321 290 Q306 394 190 396Z',bg,0,true);
+    path('M170 346 Q215 273 321 290 Q306 394 190 396Z',y,3.7);
+    path('M196 358 Q218 310 301 306 Q276 369 196 375Z',r,1,true,.18);
+    path('M194 355Q227 307 301 305',r,2.4);
+    b.restore();
+    for(const [x,z,R,c] of [[192,56,15,y],[278,88,10,g],[315,121,8,r],[144,139,10,r],[72,201,9,g],[204,171,11,paper],[276,226,7,y]])jewel(360+s*x,z,R,c);
+    put(360+s*245,339,91,14,-s*.40);
+   }
+   const head='M360 247 C502 243 563 330 584 461 C611 618 492 707 360 708 C228 707 109 618 136 461 C157 330 218 243 360 247Z';
+   path(head,bg,0,true);path(head,y,1,true,.035);path(head,y,3.6);
+   for(const s of [-1,1]){
+    b.save();b.translate(360,0);b.scale(s,1);
+    path('M84 422Q115 397 142 424',y,4);
+    path('M125 514q26 -18 51 0q-29 19 -51 0',r,1,true,.28);
+    path('M134 519l6 -12M148 519l6 -12M162 519l6 -12',r,2.4);
+    path('M195 443l8 -13 M202 454l9 -10 M195 467l10 -7',y,3,false,.75);
+    path('M5 626Q31 652 59 619',paper,4);
+    b.restore();
+    put(360+s*157,555,98,14.5,s*-.18);
+    put(360+s*147,593,75,14.3,-s*.29);
+   }
+   path('M256 626 C242 512 478 512 464 626 M360 596V627',y,2.7);
+   path('M329 637Q360 686 391 637Q361 653 329 637',r,0,true,.72);
+   for(const [cy,w,n] of [[278,170,1],[311,275,2],[346,344,3],[382,383,4],[423,122,1],[457,135,1],[492,136,1],[525,131,1]])row(cy,w,n,16);
+   const wool='M136 686 Q161 653 201 672 Q360 723 519 672 Q559 653 584 686 L604 799 Q599 831 550 837 Q360 877 170 837 Q121 831 116 799Z';
+   for(const s of [-1,1]){
+    b.save();b.translate(360,0);b.scale(s,1);
+    path('M108 828L154 905L254 866L207 791',r,3);
+    for(let i=0;i<8;i++)path('M'+(154+14*i)+' '+(905-5.4*i)+' l6 15',r,4);
+    b.restore();put(360+s*183,862,92,14.3,-s*.38);
+   }
+   path(wool,bg,0,true);path(wool,r,0,true,.15);path(wool,r,4);
+   path('M137 710Q360 750 583 710 M129 819Q360 855 591 819',r,2);
+   for(let i=-6;i<=6;i++)jewel(360+i*34,723-i*i*.57,i%2?3.5:6,i%2?r:y);
+   row(752,445,4,16.2);row(783,454,4,16.2);row(812,401,3,15.4);
+   jewel(360,863,33,y,5);
+   put(360,677,145,13.7);
+   for(const s of [-1,1])put(360+s*214,256,114,15.5,-s*.08);
+ }else if(shape.id==='santa'){
+   // 垂帽、毛边、眼镜和卷胡须形成圣诞老人的外轮廓。
+   const hat='M134 307C170 144 236 67 359 62C492 55 603 123 636 248Q563 193 531 198L566 312Z';
+   path(hat,r,0,true,.16);path(hat,r,4);
+   path('M530 198Q511 166 480 153 M144 267Q161 208 193 167',r,2.4);
+   path('M183 184Q204 137 247 111',r,4,false,.42);
+   for(let k=0;k<10;k++){
+    const a=k*Math.PI/5;dot(632+Math.cos(a)*37,251+Math.sin(a)*37,12,paper);
+   }
+   dot(632,251,40,paper);dot(632,251,37,bg);jewel(632,251,31,y,5);
+   for(const [cy,w,n,cx] of [[101,180,1,361],[136,262,2,363],[172,282,2,343],[208,325,3,339],[244,370,3,351]])row(cy,w,n,17,cx);
+   const beard='M160 423 C99 406 64 462 106 522 C60 527 44 603 112 637 C79 677 117 738 170 741 Q143 804 229 820 Q233 868 302 871 Q360 955 418 871 Q487 868 491 820 Q577 804 550 741 C603 738 641 677 608 637 C676 603 660 527 614 522 C656 462 621 406 560 423Z';
+   path(beard,paper,0,true,.04);path(beard,paper,3.6);
+   const face='M153 342C124 531 244 536 360 536C476 536 596 531 567 342Z';
+   path(face,bg,0,true);path(face,y,0,true,.064);path(face,y,2.45);
+   const fur='M132 278Q352 252 566 278C601 280 604 367 565 367Q360 338 155 367C102 379 95 287 132 278Z';
+   path(fur,bg,0,true);path(fur,paper,0,true,.09);path(fur,paper,4);
+   row(310,405,3,17);
+   for(let i=-7;i<=7;i++)dot(360+i*29,337+i*i*.30,i%2?2.4:4.3,i%2?g:r);
+   for(const s of [-1,1]){
+    b.save();b.translate(360,0);b.scale(s,1);
+    path('M54 404Q96 359 151 393Q114 390 77 409Q63 413 54 404Z',paper,1,true,.94);
+    path('M63 442Q93 403 121 442',paper,5.4);
+    path('M19 460Q98 428 159 455 C162 529 39 538 19 460Z',y,3.6);
+    path('M159 455L207 438 M53 480L68 464 M65 487L82 468',y,2.4);
+    path('M107 475Q145 445 185 477Q143 508 107 475',r,1,true,.32);
+    path('M88 588Q87 608 115 607 M224 639Q244 632 232 615',paper,2.6,false,.42);
+    b.restore();
+    jewel(360+s*219,333,12,y);
+   }
+   path('M331 459Q360 445 389 459',y,3.4);
+   const mouth='M315 537Q360 577 405 537C413 627 307 627 315 537Z';
+   path(mouth,r,1,true,.55);path('M342 582Q360 572 378 582',paper,3.2);
+   for(const s of [-1,1]){
+    b.save();b.translate(360,0);b.scale(s,1);
+    const curl='M0 509 C79 446 130 572 218 502 Q200 595 85 580 Q25 575 0 526Z';
+    path(curl,bg,0,true);path(curl,paper,1,true,.14);path(curl,paper,3.8);
+    path('M26 524C67 517 125 583 195 534',paper,2.7,false,.8);
+    path('M251 536Q283 559 257 597 M218 705Q235 712 251 673 M154 786Q157 799 143 807',paper,2.2,false,.62);
+    b.restore();
+    put(360+s*159,599,126,15.5,-s*.085);
+   }
+   for(const [cy,w,n] of [[630,445,3],[665,429,3],[700,392,3],[735,355,3],[770,325,3],[805,250,2],[837,174,2],[872,101,1]])row(cy,w,n,16.3);
+   for(const s of [-1,1]){jewel(360+s*263,530,10,g);jewel(360+s*196,762,9,y)}
  }else if(shape.id==='ball'){
    path('M360 30V174 M320 163V142Q361 120 400 142V163',y,2.9);
    for(let i=-3;i<=3;i++)path('M'+(360+11*i)+' 146v31',y,2);
@@ -928,6 +1084,45 @@ function compose(){
  signature=tiles.find(t=>t.item===library[selected]);
  shown=-1;refresh();markTile();
 }
+function characterLights(f){
+ if(!['deer','santa'].includes(shape.id))return;
+ const isDeer=shape.id==='deer',phase=f/frameCount,turn=phase*2*Math.PI;
+ const {paper,r,y,bg,light}=theme;
+ const c=ctx;
+ c.save();c.lineCap='round';
+ // 两侧的细雪只在留白中飘落，首尾按一个完整周期衔接。
+ for(let j=0;j<36;j++){
+  const t=(phase*(j%2+1)+j*.618034)%1,v=36+874*t;
+  const u=26+((j*73)%99)+9*Math.cos(2*Math.PI*t+j),x=j%2?u:720-u;
+  if((v>195&&v<467)||(!isDeer&&v>450&&v<725))continue;
+  const dist=Math.min(Math.abs(v-195),Math.abs(v-(isDeer?467:725)));
+  c.globalAlpha=Math.min(.76,dist/83)*Math.pow(Math.sin(t*Math.PI),.55)*(.72+.27*Math.sin(turn*3+j*42));
+  c.fillStyle=j%4?paper:y;
+  c.beginPath();c.arc(x,v,1.15+j%4*.55,0,Math.PI*2);c.fill();
+ }
+ c.globalAlpha=1;
+ if(isDeer){
+  const blink=Math.max(0,1-Math.min(Math.abs(f-48),Math.abs(f-153))/3.6);
+  for(const x of [247,473]){
+    c.save();c.translate(x,464);c.scale(1,1-.90*blink);
+    c.beginPath();c.ellipse(0,0,18,24,0,0,Math.PI*2);c.fillStyle=light?'#38241b':'#130e13';c.fill();
+    c.strokeStyle=y;c.lineWidth=3;c.stroke();
+    for(const [u,v,radius] of [[-5,-8,6],[6,7,2.8]]){c.beginPath();c.arc(u,v,radius,0,Math.PI*2);c.fillStyle='#fffbe5';c.fill()}
+    c.restore();
+  }
+ }
+ const ny=isDeer?578:499,rx=isDeer?48:39,ry=isDeer?33:26;
+ const gleam=.5+.5*Math.sin(turn*4);
+ c.translate(360,ny);c.beginPath();c.ellipse(0,0,rx,ry,0,0,Math.PI*2);
+ const color=theme.id==='classic'?'#ff2833':r;
+ const grad=c.createRadialGradient(-13,-10,3,0,0,rx);
+ grad.addColorStop(0,'#fff1cd');grad.addColorStop(.35,color);grad.addColorStop(1,light?'#9c2c2a':color+'ad');
+ c.fillStyle=grad;c.shadowColor=color;c.shadowBlur=light?0:12+gleam*27;c.fill();
+ c.shadowBlur=0;c.lineWidth=2.3;c.strokeStyle=color;c.stroke();
+ c.fillStyle='#fff5e8';c.beginPath();c.ellipse(-13,-11,8,4,-.24,0,Math.PI*2);c.fill();
+ c.restore();
+}
+
 function renderScene(f){
  if(useSource){lightFrame(f);return}
  ctx.drawImage(baseArt.canvas,0,0);
@@ -953,6 +1148,7 @@ function renderScene(f){
    if('filter' in ctx){ctx.filter='blur(5px)';ctx.globalAlpha=.84;ctx.drawImage(glow.canvas,0,0);ctx.filter='blur(1.2px)'}
    ctx.globalAlpha=.35;ctx.drawImage(glow.canvas,0,0);ctx.restore();
  }
+ characterLights(f);
  for(const [i,o] of badges.entries())gem(ctx,o.x,o.y,o.radius,.5+.48*Math.cos(phase*3+i*4.24),o.hue,o.n);
 }
 function markTile(){
@@ -1129,15 +1325,15 @@ tree.addEventListener('click',e=>{
 document.addEventListener('pointermove',reveal,{passive:true});
 document.addEventListener('pointerdown',reveal,{passive:true});
 document.addEventListener('keydown',e=>{
- if($('catalog').open||e.ctrlKey||e.altKey||e.metaKey||e.repeat)return;
+ if($('movie').open||$('catalog').open||e.ctrlKey||e.altKey||e.metaKey||e.repeat)return;
  if(e.key==='Escape'&&watch)setWatch(false);
  else if(e.key==='Escape'&&highlight){highlight=false;markTile();remember();tabMode('school')}
  else if(!watch&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();selectEntry(selected+(e.key==='ArrowRight'?1:-1))}
  else if(e.key===' '&&[document.body,tree].includes(e.target)){e.preventDefault();togglePlay()}
 });
-document.addEventListener('visibilitychange',refresh);
+document.addEventListener('visibilitychange',()=>{if(!currentFilm)refresh()});
 window.addEventListener('resize',fitText);
-window.addEventListener('hashchange',openAddress);
+window.addEventListener('hashchange',async()=>{stopFilm();while(currentFilm)await waitForFilm(15);openAddress()});
 openAddress();
 let filterKey='all';
 const allItems=Object.values(books).flatMap(book=>book.items);
@@ -1173,6 +1369,238 @@ $('browse').addEventListener('click',()=>{
 $('closeShelf').addEventListener('click',()=>$('catalog').close());
 $('query').addEventListener('input',searchBooks);
 $('catalog').addEventListener('click',e=>{if(e.target===$('catalog'))$('catalog').close()});
+
+// 单视频轨 H.264，帧时长固定。将索引放在媒体之前，手机不必读到文件末尾才开始解码。
+function packMovie(samples,avcc,width,height,rate){
+ const concat=(...arr)=>{
+  const a=new Uint8Array(arr.reduce((n,v)=>n+v.length,0));let pos=0;
+  for(const v of arr){a.set(v,pos);pos+=v.length}return a;
+ };
+ const str=s=>new TextEncoder().encode(s),zeros=n=>new Uint8Array(n);
+ const u8=(...n)=>Uint8Array.from(n),u16=n=>u8(n>>>8,n),u32=n=>u8(n>>>24,n>>>16,n>>>8,n);
+ function box(name,...pieces){const size=pieces.reduce((n,v)=>n+v.length,8);return concat(u32(size),str(name),...pieces)}
+ const full=(name,flags,...pieces)=>box(name,u32(flags),...pieces);
+ const n=samples.length,duration=n*1000,scale=rate*1000,one=u32(65536);
+ const matrix=concat(one,zeros(12),one,zeros(12),u32(0x40000000));
+ const ftyp=box('ftyp',str('isom'),u32(512),str('isomiso2avc1mp41'));
+ const mvhd=full('mvhd',0,zeros(8),u32(scale),u32(duration),one,u16(256),zeros(10),matrix,zeros(24),u32(2));
+ const tkhd=full('tkhd',7,zeros(8),u32(1),zeros(4),u32(duration),zeros(16),matrix,u32(width*65536),u32(height*65536));
+ const mdhd=full('mdhd',0,zeros(8),u32(scale),u32(duration),u16(0x55c4),u16(0));
+ const hdlr=full('hdlr',0,u32(0),str('vide'),zeros(12),str('Video'),u8(0));
+ const vmhd=full('vmhd',1,zeros(8));
+ const dinf=box('dinf',full('dref',0,u32(1),full('url ',1)));
+ const avc1=box('avc1',zeros(6),u16(1),zeros(16),u16(width),u16(height),u32(72*65536),u32(72*65536),
+   u32(0),u16(1),zeros(32),u16(24),u16(65535),box('avcC',avcc));
+ const stsd=full('stsd',0,u32(1),avc1),stts=full('stts',0,u32(1),u32(n),u32(1000));
+ const stsc=full('stsc',0,u32(1),u32(1),u32(n),u32(1));
+ const stsz=full('stsz',0,u32(0),u32(n),...samples.map(s=>u32(s.data.length)));
+ const ids=samples.flatMap((v,i)=>v.key?[u32(i+1)]:[]);
+ const stss=full('stss',0,u32(ids.length),...ids);
+ const moov=offset=>{
+  const stco=full('stco',0,u32(1),u32(offset));
+  const stbl=box('stbl',stsd,stts,stss,stsc,stsz,stco);
+  const mdia=box('mdia',mdhd,hdlr,box('minf',vmhd,dinf,stbl));
+  return box('moov',mvhd,box('trak',tkhd,mdia));
+ };
+ const head=moov(ftyp.length+moov(0).length+8);
+ const length=samples.reduce((a,v)=>a+v.data.length,8);
+ return new Blob([ftyp,head,u32(length),str('mdat'),...samples.map(v=>v.data)],{type:'video/mp4'});
+}
+function paintFilm(c,f){
+ renderScene(f);
+ c.drawImage(sheet,0,0);
+ // 部分浏览器在网页中使用 CSS 光晕。导出时把光晕和明亮的笔迹都合到同一张画布。
+ if(useSource&&haloLayers.length){
+  c.save();
+  for(const [layer,bitmap] of haloLayers){
+   const blur=parseFloat((layer.canvas.style.filter||'').slice(5));
+   if(!blur){c.globalCompositeOperation='source-over';c.globalAlpha=1;c.drawImage(bitmap,0,0);continue}
+   c.globalCompositeOperation='lighter';c.globalAlpha=+layer.canvas.style.opacity;
+   const narrow=(blur>5?filmBlur[0]:blur>2?filmBlur[1]:filmBlur[2]);
+   narrow.clearRect(0,0,narrow.canvas.width,narrow.canvas.height);
+   narrow.drawImage(bitmap,0,0,narrow.canvas.width,narrow.canvas.height);
+   c.drawImage(narrow.canvas,0,0,720,960);
+  }
+  c.restore();
+ }
+}
+const filmBlur=[12,6,2].map(s=>{const v=document.createElement('canvas');v.width=720/s;v.height=960/s;return v.getContext('2d')});
+const waitForFilm=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+function guardFilm(signal){if(signal.aborted)throw new DOMException('已取消','AbortError')}
+async function encodeMP4(canvas,signal,onFrame){
+ const width=canvas.width,height=canvas.height;
+ const config={codec:'avc1.42001f',width,height,bitrate:5200000,framerate:fps,avc:{format:'avc'},latencyMode:'quality'};
+ if(!window.VideoEncoder||!window.VideoFrame)throw Error('缺少逐帧编码器');
+ let found=false;
+ for(const codec of ['avc1.42001f','avc1.42e01f']){
+  config.codec=codec;
+  if((await VideoEncoder.isConfigSupported(config)).supported){found=true;break}
+ }
+ if(!found)throw Error('设备未提供 H.264');
+ const frames=[];let avcc=null,failed=null;
+ const enc=new VideoEncoder({
+  output(chunk,meta){
+   const d=meta?.decoderConfig?.description;
+   if(d){
+    const desc=ArrayBuffer.isView(d)?new Uint8Array(d.buffer,d.byteOffset,d.byteLength):new Uint8Array(d);
+    if(avcc&&(avcc.length!==desc.length||avcc.some((v,i)=>desc[i]!==v)))failed=Error('编码参数发生变化');
+    avcc=desc.slice();
+   }
+   const data=new Uint8Array(chunk.byteLength);chunk.copyTo(data);
+   frames.push({data,key:chunk.type==='key',time:chunk.timestamp});
+  },error(e){failed=e}
+ });
+ const dest=canvas.getContext('2d',{alpha:false}),clock=i=>Math.round(i*1e6/fps);
+ function check(){guardFilm(signal);if(failed)throw failed}
+ try{
+  check();enc.configure(config);
+  for(let i=0;i<frameCount;i++){
+   check();const deadline=performance.now()+7500;
+   while(enc.encodeQueueSize>4){
+    await waitForFilm(12);check();
+    if(performance.now()>deadline)throw Error('编码器暂时不可用');
+   }
+   paintFilm(dest,i);
+   const frame=new VideoFrame(canvas,{timestamp:clock(i),duration:clock(i+1)-clock(i)});
+   try{enc.encode(frame,{keyFrame:i%48===0})}finally{frame.close()}
+   if(i%3===0){onFrame(i+1);await waitForFilm(0)}
+  }
+  let timeout;
+  try{
+   await Promise.race([enc.flush(),new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error('等待编码超时')),11000)})]);
+  }finally{clearTimeout(timeout)}
+  check();
+  if(!avcc||avcc[0]!==1||frames.length!==frameCount||!frames[0].key||
+    frames.some((f,i)=>!f.data.length||Math.abs(f.time-clock(i))>2))throw Error('视频帧未完整写入');
+  return packMovie(frames,avcc,width,height,fps);
+ }finally{if(enc.state!=='closed')enc.close()}
+}
+// 老设备采用仅包含动画画布的实时录制。整个过程不请求麦克风、摄像头或录屏权限。
+async function recordFilm(canvas,signal,onFrame){
+ if(!window.MediaRecorder||!canvas.captureStream)throw Error('浏览器不支持本地视频编码');
+ const options=['video/mp4;codecs=avc1.42E01F','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
+ const dest=canvas.getContext('2d',{alpha:false});
+ for(const mimeType of options){
+  guardFilm(signal);
+  if(!MediaRecorder.isTypeSupported(mimeType))continue;
+  const stream=canvas.captureStream(fps);
+  let rec,timeout;
+  try{
+   rec=new MediaRecorder(stream,{mimeType,videoBitsPerSecond:5200000});
+   const data=[];let problem;
+   rec.ondataavailable=e=>{if(e.data?.size)data.push(e.data)};
+   const ended=new Promise(resolve=>{rec.onstop=resolve});
+   rec.onerror=e=>{problem=e.error||Error('录制终止')};
+   paintFilm(dest,0);rec.start();
+   const start=performance.now();let prev=-1;
+   while(true){
+    guardFilm(signal);if(problem)throw problem;
+    if(document.hidden)throw Error('请保持页面在前台，重新导出视频');
+    const i=Math.floor((performance.now()-start)*fps/1000);
+    if(i>=frameCount)break;
+    if(i!==prev){paintFilm(dest,i);onFrame(i+1);prev=i}
+    await waitForFilm(9);
+   }
+   rec.stop();await Promise.race([ended,new Promise(resolve=>{timeout=setTimeout(resolve,3500)})]);
+   guardFilm(signal);
+   if(problem||!data.length)throw Error('没有录制到图像');
+   const type=(rec.mimeType||mimeType).split(';')[0];
+   const blob=new Blob(data,{type});
+   if(blob.size>1024)return blob;
+  }catch(e){
+   guardFilm(signal);if(document.hidden)throw e;
+  }finally{
+   clearTimeout(timeout);
+   if(rec&&rec.state!=='inactive')try{rec.stop()}catch{}
+   stream.getTracks().forEach(t=>t.stop());
+  }
+ }
+ throw Error('请用新版 Safari、Chrome 或 Edge 打开工坊后再试。');
+}
+
+const dialogFilm=$('movie'),film=$('film'),saveFilm=$('saveFilm'),sendFilm=$('sendFilm');
+let currentFilm=null,filmURL='',outputMovie=null;
+function progressFilm(n){
+ const pct=Math.min(99,Math.floor(100*n/frameCount));
+ $('meter').value=pct;$('percent').textContent=pct+'%';
+}
+function releaseFile(){
+ film.pause();film.removeAttribute('src');film.load();
+ saveFilm.removeAttribute('href');
+ if(filmURL)URL.revokeObjectURL(filmURL);
+ filmURL='';outputMovie=null;
+}
+function stopFilm(){
+ currentFilm?.abort();
+ if(dialogFilm.open)dialogFilm.close();
+ releaseFile();
+}
+async function startFilm(){
+ if(currentFilm)return;
+ releaseFile();
+ const ctrl=new AbortController(),signal=ctrl.signal;currentFilm=ctrl;
+ const spec=[books[subject].name,shape.name,theme.name].join(' · ');
+ const title=[books[subject].name,shape.name,theme.name].join('-');
+ const wasPlaying=playing,frameBefore=position;
+ playing=false;cancelAnimationFrame(token);last=null;
+ $('movieTitle').textContent='正在生成视频';$('filmName').textContent=spec;
+ $('filmInfo').textContent='720 × 960　·　约 8 秒　·　无声';
+ $('working').hidden=$('cancelMovie').hidden=false;
+ $('filmTip').hidden=$('tryAgain').hidden=saveFilm.hidden=film.hidden=sendFilm.hidden=true;
+ $('job').textContent='正在绘制动画';progressFilm(0);
+ if(!dialogFilm.open)dialogFilm.showModal();
+ try{
+  await waitForFilm(36);guardFilm(signal);
+  const canvas=document.createElement('canvas');canvas.width=sheet.width;canvas.height=sheet.height;
+  let blob;
+  try{
+   blob=await encodeMP4(canvas,signal,progressFilm);
+  }catch(e){
+   guardFilm(signal);
+   $('job').textContent='正在实时录制动画';progressFilm(0);
+   blob=await recordFilm(canvas,signal,progressFilm);
+  }
+  guardFilm(signal);canvas.width=1;canvas.height=1;
+  const ext=blob.type.includes('mp4')?'mp4':'webm';
+  const filename=title+'.'+ext;
+  filmURL=URL.createObjectURL(blob);
+  saveFilm.href=filmURL;saveFilm.download=filename;saveFilm.textContent='保存 '+ext.toUpperCase();
+  if(window.File&&navigator.share&&navigator.canShare){
+   try{outputMovie=new File([blob],filename,{type:blob.type});sendFilm.hidden=!navigator.canShare({files:[outputMovie]})}catch{sendFilm.hidden=true}
+  }
+  $('movieTitle').textContent='视频已生成';
+  $('filmInfo').textContent=ext.toUpperCase()+'　·　720 × 960　·　约 8 秒　·　'+(blob.size/1048576).toFixed(2)+' MB';
+  $('working').hidden=$('cancelMovie').hidden=true;
+  saveFilm.hidden=film.hidden=false;
+  film.muted=true;film.src=filmURL;
+  if(!reduced)film.play().catch(()=>{});
+  if(ext==='webm'||!sendFilm.hidden){
+   $('filmTip').textContent=ext==='webm'?'当前设备已生成 WebM。需要 MP4 时，可在支持 H.264 编码的浏览器里打开同一链接。':'也可以通过系统分享菜单保存到相册或发送给朋友。';
+   $('filmTip').hidden=false;
+  }
+ }catch(err){
+  if(!signal.aborted){
+   $('movieTitle').textContent='这次未能生成视频';
+   $('working').hidden=$('cancelMovie').hidden=true;$('tryAgain').hidden=false;
+   $('filmInfo').textContent=document.hidden?'请让工坊保持在前台，重新生成。':'请关闭其他视频应用后重试，或复制链接到新版 Safari、Chrome 或 Edge 中打开。';
+  }
+ }finally{
+  currentFilm=null;
+  playing=wasPlaying;position=frameBefore;shown=-1;refresh();playButton();
+ }
+}
+$('export').addEventListener('click',startFilm);
+$('tryAgain').addEventListener('click',startFilm);
+$('cancelMovie').addEventListener('click',stopFilm);
+$('dismiss').addEventListener('click',stopFilm);
+dialogFilm.addEventListener('cancel',e=>{e.preventDefault();stopFilm()});
+dialogFilm.addEventListener('click',e=>{if(e.target===dialogFilm)stopFilm()});
+window.addEventListener('pagehide',stopFilm);
+sendFilm.addEventListener('click',async()=>{
+ if(!outputMovie)return;
+ try{await navigator.share({files:[outputMovie]})}
+ catch(e){if(e.name!=='AbortError'){$('filmTip').textContent='未能调起系统分享，请先保存视频。';$('filmTip').hidden=false}}
+});
 
 </script>
 </body>
